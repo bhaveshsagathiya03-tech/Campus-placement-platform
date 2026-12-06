@@ -42,6 +42,12 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 - Read-only policies (migration 0011) let a user see their own tenants and roles before a tenant is chosen. All other access still needs the tenant context.
 - Tenants are created with `manage.py bootstrap_tenant` (owner role), not through the runtime role.
 
+## Amendment 7 - Web sign-in (06 Dec 2026)
+- The web app signs users in with Supabase Auth directly (supabase-js, publishable key only) and sends the access token to the Django API as a bearer token. The Django API never sees passwords.
+- The session is kept in the browser by supabase-js for now; moving to httpOnly cookies is a hardening item for Phase 10.
+- The selected tenant is remembered per browser tab (sessionStorage) and re-validated by the server on every request.
+- Role-aware navigation is a placeholder list of areas per role; real pages arrive in later phases.
+
 ## Approved defaults (06 Dec 2026)
 - Org hierarchy: tenant > campus > department > program > cohort.
 - Roles: student, faculty verifier, TPO, recruiter, institution admin, platform operator.
@@ -49,7 +55,7 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 
 ## Phases
 1. Foundation and decisions (complete)
-2. Identity, tenancy and RLS (2a local tenancy and RLS complete; 2b Supabase complete; 2c login and tenant resolution in progress)
+2. Identity, tenancy and RLS (2a local tenancy and RLS complete; 2b Supabase and 2c login verification complete; 2d web sign-in in progress)
 3. Students and academics
 4. Experience and evidence
 5. Verified Skill Graph

@@ -43,6 +43,8 @@ services:
     environment:
       BACKEND_URL: http://backend:8000
       WATCHPACK_POLLING: "true"
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
     volumes:
       - ./frontend:/app
       - /app/node_modules
