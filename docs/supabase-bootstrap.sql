@@ -3,7 +3,7 @@
 -- Use letters and numbers only (no quotes). Keep it; it goes in .env.supabase as APP_DB_PASSWORD.
 
 -- 1. The restricted role the application connects as.
-CREATE ROLE app_runtime LOGIN PASSWORD 'CHANGE_ME_STRONG_PASSWORD'
+CREATE ROLE app_runtime LOGIN PASSWORD 'AaYF5*@nmYwD%V&'
   NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public TO app_runtime;
 
