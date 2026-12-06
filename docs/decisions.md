@@ -28,6 +28,12 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 - A user can read their own memberships across tenants (read-only policy) so tenant resolution works before a tenant context exists.
 - Creating tenants is an owner/platform-operator action, not done through the runtime role.
 
+## Amendment 5 - Supabase connection (06 Dec 2026)
+- The backend connects to Supabase through the Session pooler (IPv4-compatible; needs SSL).
+- Pooler logins use the form `role.<project-ref>`; the restricted role is `app_runtime`, created by `docs/supabase-bootstrap.sql`.
+- Supabase's public Data API is closed for our tables: privileges are revoked from `anon` and `authenticated`. Data access is through Django only.
+- Local Docker remains the day-to-day database. Tests run only against the local database.
+
 ## Approved defaults (06 Dec 2026)
 - Org hierarchy: tenant > campus > department > program > cohort.
 - Roles: student, faculty verifier, TPO, recruiter, institution admin, platform operator.
@@ -35,7 +41,7 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 
 ## Phases
 1. Foundation and decisions (complete)
-2. Identity, tenancy and RLS (in progress: 2a local tenancy and RLS)
+2. Identity, tenancy and RLS (2a local tenancy and RLS complete; 2b Supabase in progress)
 3. Students and academics
 4. Experience and evidence
 5. Verified Skill Graph

@@ -1,0 +1,8 @@
+# Overrides that point the backend at Supabase instead of the local database.
+# Always use together with:  --env-file .env.supabase  (see docs/supabase-setup.md)
+services:
+  backend:
+    environment:
+      POSTGRES_HOST: ${SUPABASE_DB_HOST}
+      POSTGRES_PORT: ${SUPABASE_DB_PORT:-5432}
+      POSTGRES_SSLMODE: require

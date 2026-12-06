@@ -55,6 +55,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 _DB_HOST = os.environ.get("POSTGRES_HOST", "localhost")
 _DB_PORT = os.environ.get("POSTGRES_PORT", "5432")
 _DB_NAME = os.environ.get("POSTGRES_DB", "placement")
+_DB_SSLMODE = os.environ.get("POSTGRES_SSLMODE", "prefer")
 
 DATABASES = {
     # Runtime connection: restricted role, subject to Row-Level Security.
@@ -65,6 +66,7 @@ DATABASES = {
         "PASSWORD": os.environ.get("APP_DB_PASSWORD", "app_runtime_dev_password"),
         "HOST": _DB_HOST,
         "PORT": _DB_PORT,
+        "OPTIONS": {"sslmode": _DB_SSLMODE},
     },
     # Migration connection: owner role. Used only for `migrate --database=migrator`.
     "migrator": {
@@ -74,6 +76,7 @@ DATABASES = {
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "placement_dev_password"),
         "HOST": _DB_HOST,
         "PORT": _DB_PORT,
+        "OPTIONS": {"sslmode": _DB_SSLMODE},
     },
 }
 
