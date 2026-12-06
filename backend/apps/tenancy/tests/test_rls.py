@@ -3,7 +3,7 @@ import pytest
 from django.db import IntegrityError, connection, transaction
 
 from apps.tenancy.db import request_scope
-from apps.tenancy.models import Membership, OrgUnit
+from apps.tenancy.models import Membership, OrgUnit, RoleAssignment
 
 TENANT_TABLES = [
     "tenancy_tenant",
@@ -162,3 +162,18 @@ def test_request_scope_sets_context_for_the_transaction(world):
     with connection.cursor() as cursor:
         cursor.execute("SELECT app_current_tenant()")
         assert cursor.fetchone() == (None,)
+
+
+def test_user_sees_own_tenants_and_roles_but_nobody_elses(world, runtime_conn):
+    RoleAssignment.objects.create(
+        tenant=world.tenant_a, membership=world.member_a, role="student"
+    )
+    RoleAssignment.objects.create(tenant=world.tenant_b, membership=world.member_b, role="tpo")
+    rows, _ = run_as(runtime_conn, "SELECT id FROM tenancy_tenant", user=world.user_a.id)
+    assert rows == [(world.tenant_a.id,)]
+    rows, _ = run_as(runtime_conn, "SELECT role FROM tenancy_roleassignment", user=world.user_a.id)
+    assert rows == [("student",)]
+    _, updated = run_as(
+        runtime_conn, "UPDATE tenancy_tenant SET name = 'hacked'", user=world.user_a.id
+    )
+    assert updated == 0

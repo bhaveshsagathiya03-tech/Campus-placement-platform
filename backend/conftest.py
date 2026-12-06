@@ -1,4 +1,5 @@
 import os
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 import psycopg
@@ -18,8 +19,12 @@ def world(transactional_db):
     user_model = get_user_model()
     tenant_a = Tenant.objects.create(name="College A")
     tenant_b = Tenant.objects.create(name="College B")
-    unit_a = OrgUnit.objects.create(tenant=tenant_a, unit_type="campus", name="Campus A", code="CA")
-    unit_b = OrgUnit.objects.create(tenant=tenant_b, unit_type="campus", name="Campus B", code="CB")
+    unit_a = OrgUnit.objects.create(
+        tenant=tenant_a, unit_type="campus", name="Campus A", code="CA"
+    )
+    unit_b = OrgUnit.objects.create(
+        tenant=tenant_b, unit_type="campus", name="Campus B", code="CB"
+    )
     user_a = user_model.objects.create_user(email="a@example.edu")
     user_b = user_model.objects.create_user(email="b@example.edu")
     member_a = Membership.objects.create(tenant=tenant_a, user=user_a, org_unit=unit_a)
@@ -58,3 +63,26 @@ def runtime_conn(transactional_db):
     )
     yield conn
     conn.close()
+
+
+@pytest.fixture
+def as_runtime(runtime_conn):
+    """Make Django's own connection use the restricted runtime role inside a with-block.
+
+    Create test data first (as the owner), then enter the block and call the API,
+    so the request is subject to Row-Level Security exactly as in production.
+    """
+
+    @contextmanager
+    def switch():
+        settings_dict = connection.settings_dict
+        original = (settings_dict["USER"], settings_dict["PASSWORD"])
+        connection.close()
+        settings_dict["USER"], settings_dict["PASSWORD"] = RUNTIME_ROLE, RUNTIME_PASSWORD
+        try:
+            yield
+        finally:
+            connection.close()
+            settings_dict["USER"], settings_dict["PASSWORD"] = original
+
+    return switch

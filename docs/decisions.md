@@ -34,6 +34,14 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 - Supabase's public Data API is closed for our tables: privileges are revoked from `anon` and `authenticated`. Data access is through Django only.
 - Local Docker remains the day-to-day database. Tests run only against the local database.
 
+## Amendment 6 - Login and tenant resolution (06 Dec 2026)
+- The backend verifies Supabase access tokens locally with PyJWT against the project's published public keys (JWKS). Only asymmetric algorithms (ES256, RS256) are accepted; unsigned and shared-secret tokens are rejected. Issuer, audience and expiry are enforced; anonymous sign-ins are rejected.
+- A verified token is not enough: its `sub` must match `auth_subject` on a user that an administrator linked explicitly. Email claims are never used to link accounts.
+- All API endpoints require authentication by default; health and API docs opt out.
+- Tenant selection: the browser may send `X-Tenant-ID` only to choose among tenants the server confirms the user belongs to. A user with one tenant gets it automatically.
+- Read-only policies (migration 0011) let a user see their own tenants and roles before a tenant is chosen. All other access still needs the tenant context.
+- Tenants are created with `manage.py bootstrap_tenant` (owner role), not through the runtime role.
+
 ## Approved defaults (06 Dec 2026)
 - Org hierarchy: tenant > campus > department > program > cohort.
 - Roles: student, faculty verifier, TPO, recruiter, institution admin, platform operator.
@@ -41,7 +49,7 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 
 ## Phases
 1. Foundation and decisions (complete)
-2. Identity, tenancy and RLS (2a local tenancy and RLS complete; 2b Supabase in progress)
+2. Identity, tenancy and RLS (2a local tenancy and RLS complete; 2b Supabase complete; 2c login and tenant resolution in progress)
 3. Students and academics
 4. Experience and evidence
 5. Verified Skill Graph

@@ -29,6 +29,7 @@ services:
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-app_runtime_dev_password}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-insecure-key-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      SUPABASE_URL: ${SUPABASE_URL:-}
     volumes:
       - ./backend:/app
     ports:

@@ -97,7 +97,17 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Secure by default: every endpoint needs a verified login unless it opts out.
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.identity.authentication.SupabaseJWTAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
+
+# Identity provider: Supabase Auth (interim, see docs/decisions.md Amendment 3).
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_JWT_ISSUER = f"{SUPABASE_URL}/auth/v1" if SUPABASE_URL else ""
+SUPABASE_JWKS_URL = f"{SUPABASE_JWT_ISSUER}/.well-known/jwks.json" if SUPABASE_URL else ""
+SUPABASE_JWT_AUDIENCE = "authenticated"
+SUPABASE_JWT_ALGORITHMS = ["ES256", "RS256"]
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Campus Placement Platform API",
