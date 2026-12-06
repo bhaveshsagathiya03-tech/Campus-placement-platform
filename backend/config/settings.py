@@ -17,7 +17,11 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "apps.common",
+    "apps.identity",
+    "apps.tenancy",
 ]
+
+AUTH_USER_MODEL = "identity.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -48,15 +52,29 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+_DB_HOST = os.environ.get("POSTGRES_HOST", "localhost")
+_DB_PORT = os.environ.get("POSTGRES_PORT", "5432")
+_DB_NAME = os.environ.get("POSTGRES_DB", "placement")
+
 DATABASES = {
+    # Runtime connection: restricted role, subject to Row-Level Security.
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "placement"),
+        "NAME": _DB_NAME,
+        "USER": os.environ.get("APP_DB_USER", "app_runtime"),
+        "PASSWORD": os.environ.get("APP_DB_PASSWORD", "app_runtime_dev_password"),
+        "HOST": _DB_HOST,
+        "PORT": _DB_PORT,
+    },
+    # Migration connection: owner role. Used only for `migrate --database=migrator`.
+    "migrator": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _DB_NAME,
         "USER": os.environ.get("POSTGRES_USER", "placement"),
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "placement_dev_password"),
-        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-    }
+        "HOST": _DB_HOST,
+        "PORT": _DB_PORT,
+    },
 }
 
 AUTH_PASSWORD_VALIDATORS = [

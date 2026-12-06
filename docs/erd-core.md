@@ -45,7 +45,7 @@ erDiagram
     }
     USERS {
         uuid id PK
-        string cognito_sub UK
+        string auth_subject UK
         string email
         string status
     }

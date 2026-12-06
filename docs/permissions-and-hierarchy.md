@@ -1,6 +1,6 @@
-# Roles, permissions and organisational hierarchy (PROPOSED)
+# Roles, permissions and organisational hierarchy (APPROVED DEFAULTS)
 
-Status: proposed default for Phase 1. Replace with institution-specific rules once the real college confirms them.
+Status: approved as working defaults on 06 Dec 2026. Replace with institution-specific rules once the real college confirms them.
 Baseline reference: Master Discussion Record v1.0, Sections 03, 06, 10, 11.
 
 ## Organisational hierarchy

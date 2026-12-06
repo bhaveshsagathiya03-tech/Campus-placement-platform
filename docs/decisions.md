@@ -13,9 +13,29 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 - Local development uses a Postgres 17 container from Docker Compose.
 - Supabase-managed PostgreSQL remains the agreed database provider; it is connected in Phase 2.
 
+## Amendment 3 - Zero-cost stack and interim identity provider (06 Dec 2026)
+- AWS is not available for now (a payment method is required), so Amazon Cognito is deferred.
+- Supabase Auth is the interim identity provider. The backend verifies provider-issued JWTs behind an adapter; the user table stores a provider-neutral `auth_subject` instead of `cognito_sub`.
+- Cognito, ECS Fargate, Amazon MQ, ElastiCache, SES, KMS and Terraform are deferred until AWS access exists. Local Docker equivalents are used in the meantime.
+- Security rules are unchanged: server-side membership resolution, RLS, MFA for privileged roles where the provider supports it.
+
+## Amendment 4 - Database roles and RLS mechanics (06 Dec 2026)
+- Two connections: `default` = restricted runtime role `app_runtime` (not superuser, no BYPASSRLS, owns no tables); `migrator` = owner role, used only for `migrate --database=migrator`.
+- RLS and composite same-tenant foreign keys are created in a Django RunSQL migration (`tenancy/0010`). Default-deny: no tenant context means no rows.
+- Tenant context is set per transaction with `set_config(..., true)` (equivalent to SET LOCAL) from server-verified membership.
+- `identity.User` (UUID primary key, email login) replaces Django's default user model.
+- Audit events are append-only for the runtime role (insert and select only).
+- A user can read their own memberships across tenants (read-only policy) so tenant resolution works before a tenant context exists.
+- Creating tenants is an owner/platform-operator action, not done through the runtime role.
+
+## Approved defaults (06 Dec 2026)
+- Org hierarchy: tenant > campus > department > program > cohort.
+- Roles: student, faculty verifier, TPO, recruiter, institution admin, platform operator.
+- Permission matrix: docs/permissions-and-hierarchy.md.
+
 ## Phases
-1. Foundation and decisions
-2. Identity, tenancy and RLS
+1. Foundation and decisions (complete)
+2. Identity, tenancy and RLS (in progress: 2a local tenancy and RLS)
 3. Students and academics
 4. Experience and evidence
 5. Verified Skill Graph
@@ -25,10 +45,12 @@ Changes to the baseline are recorded here as explicit amendments, never silent e
 9. Placement Orchestrator, part 2
 10. Hardening and pilot
 
-## Open items from baseline Section 20 needed before Phase 2
+## Open items from baseline Section 20
 | Item | Status | Where |
 | --- | --- | --- |
-| Role catalogue and permission matrix | Proposed, awaiting approval | docs/permissions-and-hierarchy.md |
-| Organisational hierarchy | Proposed, awaiting approval | docs/permissions-and-hierarchy.md |
-| Academic import schema | Proposed default; replace with the real college sample when available | docs/academic-import-template.csv |
-| Core ERD (tenancy, students, academics) | Draft, awaiting review | docs/erd-core.md |
+| Role catalogue and permission matrix | Approved defaults | docs/permissions-and-hierarchy.md |
+| Organisational hierarchy | Approved defaults | docs/permissions-and-hierarchy.md |
+| Academic import schema | Default template; replace with the real college sample when available | docs/academic-import-template.csv |
+| Core ERD (tenancy, students, academics) | Draft; tenancy part implemented in Phase 2a | docs/erd-core.md |
+| Identity provider | Interim: Supabase Auth (Amendment 3) | this file |
+| Region | Supabase project in Mumbai if available; AWS deferred | this file |
