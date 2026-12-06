@@ -1,0 +1,4 @@
+enrollment_no,full_name,official_email,department_code,program_code,admission_year,semester,cgpa,backlog_count,status
+EN2023001,Asha Verma,asha.verma@example.edu,CSE,BTECH-CSE,2023,5,8.12,0,active
+EN2023002,Rohan Mehta,rohan.mehta@example.edu,CSE,BTECH-CSE,2023,5,7.45,1,active
+EN2022014,Isha Nair,isha.nair@example.edu,ECE,BTECH-ECE,2022,7,8.60,0,active
