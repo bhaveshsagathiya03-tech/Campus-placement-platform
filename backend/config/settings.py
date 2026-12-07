@@ -35,6 +35,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
+# The web app proxies /api/ to this server and may drop the trailing slash. API routes accept
+# both forms, so Django must not redirect between them (that caused an endless redirect loop).
+APPEND_SLASH = False
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
